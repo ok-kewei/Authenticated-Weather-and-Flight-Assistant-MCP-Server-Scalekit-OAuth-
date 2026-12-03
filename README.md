@@ -17,7 +17,7 @@ An MCP (Model Context Protocol) server built with **FastMCP** and **FastAPI** th
 - **Flight Search + Arrival Weather**: Search one-way flights and automatically enrich each itinerary with the destination's weather forecast on the arrival date.
 - **Round-Trip Search & Booking Links**: Search return flights and generate direct booking URLs for selected itineraries.
 - **Destination Weather Forecasts**: Fetch up to 16 days of daily temperature forecasts for any destination city.
-- **OAuth 2.0 / 2.1 Protected Resource Metadata**: Exposes `.well-known/oauth-protected-resource` endpoints and Bearer token middleware for secure remote MCP connections.
+- **OAuth 2.1 Protected Resource Metadata**: Exposes `.well-known/oauth-protected-resource` endpoints and Bearer token middleware for secure remote MCP connections.
 
 
 
