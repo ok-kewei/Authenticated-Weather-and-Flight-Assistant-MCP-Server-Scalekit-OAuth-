@@ -2,6 +2,8 @@
 
 An MCP (Model Context Protocol) server built with **FastMCP** and **FastAPI** that connects AI assistants to real-time flight search via the **Ignav API** and arrival weather forecasts via **Open-Meteo**, secured with **Scalekit OAuth 2.1**.
 
+
+
 ## Architecture Rationale: Why MCP, Authentication & Authorization, and Cloudflare Tunnel?
 - Why MCP? MCP allows the flight search and weather services to work with different AI platforms, such as Claude Desktop, Cursor, and custom AI agents. It also lets us combine flight searches and weather forecasts into a single tool call.
 
@@ -17,7 +19,7 @@ An MCP (Model Context Protocol) server built with **FastMCP** and **FastAPI** th
 - **Destination Weather Forecasts**: Fetch up to 16 days of daily temperature forecasts for any destination city.
 - **OAuth 2.0 / 2.1 Protected Resource Metadata**: Exposes `.well-known/oauth-protected-resource` endpoints and Bearer token middleware for secure remote MCP connections.
 
----
+
 
 ## Available Tools
 
@@ -29,7 +31,6 @@ An MCP (Model Context Protocol) server built with **FastMCP** and **FastAPI** th
 | `get_booking_links` | Retrieve booking links for a flight itinerary | `ignav_id` |
 | `get_destination_weather` | Get daily min/max temperature forecast (°C) for a city | `city`, `days` (`1–16`, default: `3`) |
 
----
 
 ## Prerequisites
 
@@ -39,7 +40,6 @@ An MCP (Model Context Protocol) server built with **FastMCP** and **FastAPI** th
 - An **Ignav API Key**
 - A **Scalekit** OAuth environment (for Bearer token authentication)
 
----
 
 ## Setup & Installation
 
@@ -75,7 +75,6 @@ An MCP (Model Context Protocol) server built with **FastMCP** and **FastAPI** th
    PROTECTED_RESOURCE_METADATA='{"resource":"http://localhost:3003/mcp","authorization_servers":["https://scalekit.dev/resources/your_mcp_server_id"],"scopes_supported":["search:read"],"bearer_methods_supported":["header"]}'
    ```
 
----
 
 ## Running the Server
 
@@ -90,7 +89,6 @@ Once running:
 - **Health Check**: `http://localhost:3003/health`
 - **OAuth Protected Resource Metadata**: `http://localhost:3003/.well-known/oauth-protected-resource`
 
----
 
 ## Exposing Locally via Cloudflare Tunnel (Optional)
 
@@ -108,7 +106,6 @@ cloudflared tunnel --url http://localhost:3003
    ```
 3. Restart the server so the updated audience and metadata are served.
 
----
 
 ## Authentication & Verification
 
@@ -177,8 +174,6 @@ curl -i -X POST http://localhost:3003/mcp/ \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
----
-
 ## Connecting an MCP Client
 
 Add the server to your MCP client configuration (e.g., Claude Desktop or Cursor):
@@ -196,8 +191,6 @@ Add the server to your MCP client configuration (e.g., Claude Desktop or Cursor)
 }
 ```
 
----
-
 ## Project Structure
 
 ```text
@@ -213,7 +206,6 @@ Add the server to your MCP client configuration (e.g., Claude Desktop or Cursor)
 └── pyproject.toml           # Python project dependencies
 ```
 
----
 
 ## Tech Stack
 
@@ -224,7 +216,7 @@ Add the server to your MCP client configuration (e.g., Claude Desktop or Cursor)
 - **[Ignav API](https://ignav.com)** — Flight search, airport lookup, and booking links
 - **[Open-Meteo API](https://open-meteo.com)** — Geocoding and 16-day weather forecasts
 
----
+
 ## Reference
 
 - [Scalekit MCP Auth Demos (`greeting-mcp-python`)](https://github.com) — Official Scalekit OAuth 2.1 middleware and `.well-known` metadata integration pattern used in this project.
