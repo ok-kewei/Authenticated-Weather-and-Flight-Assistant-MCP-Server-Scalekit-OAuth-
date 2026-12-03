@@ -223,3 +223,8 @@ Add the server to your MCP client configuration (e.g., Claude Desktop or Cursor)
 - **[HTTPX](https://python-httpx.org)** — Async HTTP client for Ignav and Open-Meteo
 - **[Ignav API](https://ignav.com)** — Flight search, airport lookup, and booking links
 - **[Open-Meteo API](https://open-meteo.com)** — Geocoding and 16-day weather forecasts
+
+---
+## Reference
+
+- [Scalekit MCP Auth Demos (`greeting-mcp-python`)](https://github.com) — Official Scalekit OAuth 2.1 middleware and `.well-known` metadata integration pattern used in this project.
