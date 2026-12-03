@@ -2,6 +2,13 @@
 
 An MCP (Model Context Protocol) server built with **FastMCP** and **FastAPI** that connects AI assistants to real-time flight search via the **Ignav API** and arrival weather forecasts via **Open-Meteo**, secured with **Scalekit OAuth 2.1**.
 
+## Architecture Rationale: Why MCP, Authentication & Authorization, and Cloudflare Tunnel?
+- Why MCP? MCP allows the flight search and weather services to work with different AI platforms, such as Claude Desktop, Cursor, and custom AI agents. It also lets us combine flight searches and weather forecasts into a single tool call.
+
+- Why Authentication and Authorization? We use OAuth 2.1 with Scalekit to ensure that only authorized users and applications can access the MCP server. It verifies access tokens and permissions, preventing unauthorized access and misuse of API resources.
+
+- Why Cloudflare Tunnel? Our MCP server runs locally on port 3003, but external services need a public HTTPS address to connect to it. Cloudflare Tunnel provides a secure connection without exposing local ports or requiring additional cloud infrastructure.
+
 ## Features
 
 - **Airport Lookup**: Search airports by city, airport name, or IATA code.
