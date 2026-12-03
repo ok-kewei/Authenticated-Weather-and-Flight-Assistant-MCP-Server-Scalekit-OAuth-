@@ -5,18 +5,23 @@ This module implements OAuth 2.1 authentication middleware using ScaleKit SDK.
 It validates Bearer tokens for all MCP requests and ensures proper authorization
 according to the OAuth 2.1 specification.
 """
-
+import base64
 import json
 from fastapi import Request
 from fastapi.responses import Response
-from src.config.config import config
+from src.config import config
 from src.lib.logger import logger
 from scalekit import ScalekitClient
 from scalekit.common.scalekit import TokenValidationOptions
 
 # OAuth 2.1 configuration
+# WWW_HEADER = {
+#     "WWW-Authenticate": f'Bearer realm="OAuth", resource_metadata="http://localhost:{config.PORT}/.well-known/oauth-protected-resource/mcp"'
+# }
+
+PUBLIC_BASE_URL = config.EXPECTED_AUDIENCE.replace("/mcp/", "").replace("/mcp", "")
 WWW_HEADER = {
-    "WWW-Authenticate": f'Bearer realm="OAuth", resource_metadata="http://localhost:{config.PORT}/.well-known/oauth-protected-resource"'
+    "WWW-Authenticate": f'Bearer realm="OAuth", resource_metadata="{PUBLIC_BASE_URL}/.well-known/oauth-protected-resource/mcp"'
 }
 
 # Initialize ScaleKit client for token validation
@@ -84,12 +89,31 @@ async def auth_middleware(request: Request, call_next):
             # Token validation with ScaleKit
             logger.info("Validating token with ScaleKit...")
 
+            # # Decode JWT payload (without verification) just to inspect exact iss and aud
+            # payload = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
+            # logger.info(f"JWT iss={payload.get('iss')!r} | aud={payload.get('aud')!r}")
+            # logger.info(f"Expected iss={config.SK_ENV_URL!r} | aud={config.EXPECTED_AUDIENCE!r}")
+
+            # options = TokenValidationOptions(
+            #     # issuer=config.SK_ENV_URL,
+            #     # issuer=f"{config.SK_ENV_URL}/resources/{config.MCP_SERVER_ID}",
+            #     # audience=[config.EXPECTED_AUDIENCE.rstrip("/")]
+            #     audience=[config.EXPECTED_AUDIENCE]
+            # )
             options = TokenValidationOptions(
-                issuer=config.SK_ENV_URL,
-                audience=[config.EXPECTED_AUDIENCE]
+                issuer=f"{config.SK_ENV_URL}/resources/{config.MCP_SERVER_ID}",
+                audience=[
+                    config.EXPECTED_AUDIENCE.rstrip("/"),
+                    config.EXPECTED_AUDIENCE,
+                    config.MCP_SERVER_ID,
+                ]
             )
 
-            is_valid = scalekit_client.validate_access_token(token, options=options)
+            claims = scalekit_client.validate_access_token_and_get_claims(token, options=options)
+            logger.info(f"Authentication successful! Claims sub={claims.get('sub')} scope={claims.get('scope')}")
+            return await call_next(request)
+
+            is_valid = scalekit_client.validate_token(token, options=options)
             logger.info(f"Token validation result: {is_valid}")
 
             if not is_valid:

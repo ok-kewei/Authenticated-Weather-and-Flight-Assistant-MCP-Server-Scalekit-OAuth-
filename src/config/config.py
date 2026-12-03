@@ -32,7 +32,8 @@ class Config:
     MCP_SERVER_ID = os.getenv("MCP_SERVER_ID", "")  # Unique MCP server identifier
 
     # OAuth 2.1 protected resource metadata (optional - will use defaults if not provided)
-    # PROTECTED_RESOURCE_METADATA = os.getenv("PROTECTED_RESOURCE_METADATA", "")
+    # OAuth 2.1 protected resource metadata (optional - will use defaults if not provided)
+    PROTECTED_RESOURCE_METADATA = os.getenv("PROTECTED_RESOURCE_METADATA", "")
     METADATA_JSON_RESPONSE:str = os.getenv("METADATA_JSON_RESPONSE", "")
     EXPECTED_AUDIENCE = os.getenv("EXPECTED_AUDIENCE", "")  # Expected audience for token validation
 
