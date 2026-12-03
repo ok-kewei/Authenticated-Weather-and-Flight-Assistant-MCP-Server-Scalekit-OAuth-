@@ -11,6 +11,27 @@ An MCP (Model Context Protocol) server built with **FastMCP** and **FastAPI** th
 
 - Why Cloudflare Tunnel? Our MCP server runs locally on port 3003, but external services need a public HTTPS address to connect to it. Cloudflare Tunnel provides a secure connection without exposing local ports or requiring additional cloud infrastructure.
 
+
+## End-to-End OAuth & Demo
+### 1. Integrating the MCP Server with Claude (MCP Client) & Automatic OAuth Discovery
+<img width="619" height="544" alt="Ignav_claude" src="https://github.com/user-attachments/assets/4b4d2526-466e-4219-82db-8ea7a407dec3" />
+
+*Adding the remote Cloudflare Tunnel endpoint (`https://<subdomain>://`) into Claude Desktop (acting as the **MCP Client**) automatically detects **OAuth** via the server's `/.well-known/oauth-protected-resource` metadata and selects **Claude's OAuth client (CIMD)** for dynamic OAuth 2.1 authentication.*
+
+### 2. OAuth 2.1 Login Redirect (Scalekit)
+<img width="856" height="581" alt="Ignav_auth" src="https://github.com/user-attachments/assets/8966633d-e8cc-4788-9ea1-ebb195db0a25" />
+
+*Claude Desktop discovers the `.well-known` OAuth metadata via the Cloudflare Tunnel URL and redirects to Scalekit's hosted login page to authenticate with PKCE before issuing a scoped Bearer JWT (`search:read`).*
+
+### 3. Authenticated Tool Execution (Claude Desktop)
+<img width="621" height="601" alt="Screenshot from 2026-12-03 22-59-20" src="https://github.com/user-attachments/assets/60856d5a-a216-4c2e-b5d7-b2a1d97d3962" />
+
+*Once authenticated, Claude Desktop connects to `/mcp/` and invokes `search_flights`, returning live Ignav flight options enriched with Open-Meteo arrival weather forecasts.*
+
+
+
+
+
 ## Features
 
 - **Airport Lookup**: Search airports by city, airport name, or IATA code.
