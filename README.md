@@ -118,6 +118,8 @@ Hosted MCP clients and external OAuth flows require a public HTTPS endpoint. Use
 ```bash
 cloudflared tunnel --url http://localhost:3003
 ```
+**How this works:** `cloudflared tunnel --url http://localhost:3003` creates a temporary public HTTPS address (`https://<random>.trycloudflare.com`) that routes external requests directly to the MCP server running on your local machine—allowing OAuth providers (like Scalekit) and remote MCP clients to reach your local server without cloud deployment.
+localhost:3003 is private to your laptop and invisible to the outside world; Cloudflare Tunnel creates a secure bridge so external services (like Scalekit or other users) can reach your local machine over HTTPS without you deploying to the cloud or opening router ports.
 
 1. Copy the generated `https://<subdomain>.trycloudflare.com` URL.
 2. Update `EXPECTED_AUDIENCE` and `PROTECTED_RESOURCE_METADATA` in your `.env` file (and your Scalekit MCP resource configuration) to match the tunnel URL:
@@ -126,6 +128,21 @@ cloudflared tunnel --url http://localhost:3003
    PROTECTED_RESOURCE_METADATA='{"resource":"https://<subdomain>://","authorization_servers":["https://scalekit.dev/resources/your_mcp_server_id"],"scopes_supported":["search:read"],"bearer_methods_supported":["header"]}'
    ```
 3. Restart the server so the updated audience and metadata are served.
+
+## Exposing the Server Locally for OAuth Testing
+
+When setting up the project for the first time—or whenever the `cloudflared` process stops and the old temporary URL expires—expose your local server (`localhost:3003`) over a public HTTPS tunnel:
+
+1. **Start a Cloudflare Quick Tunnel** in a separate terminal:
+   ```bash
+   cloudflared tunnel --url http://localhost:3003
+   ```
+   **How this works:** `cloudflared` establishes an outbound-only encrypted tunnel that gives your local machine a temporary, publicly reachable `https://<subdomain>.trycloudflare.com` URL without opening router ports or deploying to the cloud.
+
+2. **Copy the generated `https://<subdomain>.trycloudflare.com` URL** from the terminal output (keep this terminal open so the tunnel stays active).
+3. **Update `.env` and restart the server:** Replace the old tunnel URL in `PROTECTED_RESOURCE_METADATA` (and `EXPECTED_AUDIENCE`) with your new URL, then restart your MCP server.
+4. **Update your Identity Provider:** Register the new `https://<subdomain>about:sanitized` URI as your Resource Identifier in the [Scalekit Dashboard](https://scalekit.com) before connecting via MCP Inspector.
+
 
 
 ## Authentication & Verification
